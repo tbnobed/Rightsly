@@ -21,6 +21,7 @@ import { Search, Plus, FileText, Filter, ChevronRight, ArrowUp, ArrowDown, Chevr
 import { useDebounce } from "@/hooks/use-debounce";
 import { getContractsPagination, getNextContractSort } from "./contracts-list-state";
 import { contractTerritoryLabels } from "@/lib/rights-options";
+import { ContractHoverCard } from "@/components/contract-hover-card";
 
 export default function ContractsList() {
   const [, setLocation] = useLocation();
@@ -223,8 +224,8 @@ export default function ContractsList() {
                 </tr>
               ) : (
                 result.data.map((contract) => (
+                  <ContractHoverCard key={contract.id} contractId={contract.id}>
                   <tr
-                    key={contract.id}
                      className="hover:bg-slate-50/80 transition-colors group cursor-pointer"
                     onClick={() => setLocation(`/contracts/${contract.id}`)}
                     data-testid={`row-contract-${contract.id}`}
@@ -289,6 +290,7 @@ export default function ContractsList() {
                       </Button>
                     </td>
                   </tr>
+                  </ContractHoverCard>
                 ))
               )}
             </tbody>
