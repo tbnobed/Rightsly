@@ -1859,6 +1859,7 @@ export const RightsCheckResponse = zod.object({
   "acquisition": zod.object({
   "required": zod.boolean().describe('Whether Rights In acquisition coverage is required before outbound licensing.'),
   "covered": zod.boolean().describe('Whether an active Rights In grant covers the requested season, date, territory, and distribution type.'),
+  "ownedByTbn": zod.boolean().optional().describe('True when the title is TBN-owned content, so no Rights In acquisition is required.'),
   "warning": zod.string().nullable().describe('Clear reason the request lacks required acquisition coverage.')
 }),
   "suggestions": zod.object({

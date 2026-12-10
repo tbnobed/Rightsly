@@ -1368,6 +1368,8 @@ export type RightsCheckResultAcquisition = {
   required: boolean;
   /** Whether an active Rights In grant covers the requested season, date, territory, and distribution type. */
   covered: boolean;
+  /** True when the title is TBN-owned content, so no Rights In acquisition is required. */
+  ownedByTbn?: boolean;
   /** Clear reason the request lacks required acquisition coverage. */
   warning: string | null;
 };

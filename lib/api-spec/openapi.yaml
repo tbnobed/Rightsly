@@ -1316,6 +1316,9 @@ components:
             covered:
               type: boolean
               description: Whether an active Rights In grant covers the requested season, date, territory, and distribution type.
+            ownedByTbn:
+              type: boolean
+              description: True when the title is TBN-owned content, so no Rights In acquisition is required.
             warning:
               type: string
               nullable: true

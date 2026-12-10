@@ -69,7 +69,7 @@ router.get("/", async (req, res) => {
   const territory = canonicalTerritory(rawTerritory);
   const distributionType = canonicalDistributionType(rawDistributionType);
   const [contentItem] = await db
-    .select({ id: contentItemsTable.id })
+    .select({ id: contentItemsTable.id, contentSource: contentItemsTable.contentSource })
     .from(contentItemsTable)
     .where(eq(contentItemsTable.id, contentItemId));
   if (!contentItem) {
@@ -156,9 +156,10 @@ router.get("/", async (req, res) => {
     (c.distributionTypes as string[]).some((value) =>
       distributionTypeContains(value, distributionType)));
   const matchingContracts = [...rightsOutMatches, ...acquisitionMatches];
-  // Rightsly must never approve an outbound license without evidence that TBN
-  // acquired the requested rights, including when no Rights In grant exists.
-  const acquisitionRequired = true;
+  // Third-party titles need evidence that TBN acquired the requested rights.
+  // TBN-owned titles have no inbound acquisition; only Rights Out conflicts apply.
+  const ownedByTbn = contentItem.contentSource === "tbn";
+  const acquisitionRequired = !ownedByTbn;
   const acquisitionCovered = acquisitionMatches.length > 0;
   const acquisitionWarning = acquisitionRequired && !acquisitionCovered
     ? `No active Rights In acquisition coverage matches ${territory} / ${distributionType} on ${date}`
@@ -207,6 +208,7 @@ router.get("/", async (req, res) => {
     acquisition: {
       required: acquisitionRequired,
       covered: acquisitionCovered,
+      ownedByTbn,
       warning: acquisitionWarning ?? null,
     },
     // Suggestions only exclude scopes already covered by a matching active

@@ -21,3 +21,9 @@ it. Alias drift can also make stored rights disappear from edit forms.
 conflicts, containment for Rights In coverage. Preserve regression tests for
 Global, regions, distribution parents, and case normalization. Keep canonical
 stored values identical end to end; labels may differ, stored values may not.
+**TBN-owned exemption (user decision, 2026-12-10):** Titles with content source
+"TBN Content" are owned and distributed by TBN and often have no contracts, so
+Rights Check does not require Rights In acquisition coverage for them; exclusive
+Rights Out conflicts still block. Third-party titles still require Rights In
+containment. **Why:** the user said owned content has no contracts, and it was
+wrongly reported as "Rights Not Covered".

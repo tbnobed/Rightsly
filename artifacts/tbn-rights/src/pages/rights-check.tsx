@@ -230,6 +230,17 @@ export default function RightsCheck() {
                       </div>
                     </div>
                   )}
+                  {checkResult.acquisition.ownedByTbn && (
+                    <div className="p-6 bg-emerald-50/60 border-b border-emerald-100">
+                      <h3 className="font-bold text-emerald-950 mb-1 flex items-center">
+                        <ShieldCheck className="w-5 h-5 mr-2 text-emerald-600" />
+                        TBN-owned content
+                      </h3>
+                      <p className="text-sm text-emerald-900">
+                        This title is marked as TBN Content, so no Rights In contract is required. Only conflicting Rights Out grants can block it.
+                      </p>
+                    </div>
+                  )}
                   {checkResult.acquisition.warning && (
                     <div className="p-6 bg-amber-50/60 border-b border-amber-200">
                       <h3 className="font-bold text-amber-950 mb-2 flex items-center">
@@ -297,7 +308,11 @@ export default function RightsCheck() {
                   {checkResult.grants.length === 0 && checkResult.conflicts.length === 0 && (
                     <div className="p-10 text-center">
                       <CheckCircle className="w-12 h-12 text-slate-200 mx-auto mb-3" />
-                      <p className="text-slate-600 font-medium">Clear title. No existing grants or conflicts found.</p>
+                      <p className="text-slate-600 font-medium">
+                        {checkResult.acquisition.warning
+                          ? "No conflicting Rights Out grants found for this request."
+                          : "Clear title. No existing grants or conflicts found."}
+                      </p>
                     </div>
                   )}
                 </CardContent>
