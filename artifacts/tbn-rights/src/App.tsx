@@ -24,6 +24,8 @@ import ImportData from '@/pages/import';
 import AuditLog from '@/pages/audit-log';
 import Users from '@/pages/users';
 import AcceptInvite from '@/pages/accept-invite';
+import ForgotPassword from '@/pages/forgot-password';
+import ResetPassword from '@/pages/reset-password';
 import ContactsList from '@/pages/contacts/index';
 import { PwaInstallProvider } from '@/hooks/use-pwa-install';
 import { PwaInstallBanner } from '@/components/pwa-install';
@@ -85,6 +87,8 @@ function MainRouter() {
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/accept-invite" component={AcceptInvite} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/reset-password" component={ResetPassword} />
       <Route component={AuthenticatedRouter} />
     </Switch>
   );

@@ -66,6 +66,35 @@ export const AcceptInvitationResponse = zod.object({
 
 
 /**
+ * @summary Email a password reset link if an active account exists
+ */
+export const RequestPasswordResetBody = zod.object({
+  "email": zod.string()
+})
+
+export const RequestPasswordResetResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Set a new password using a reset link
+ */
+export const confirmPasswordResetBodyPasswordMin = 8;
+
+
+
+export const ConfirmPasswordResetBody = zod.object({
+  "token": zod.string(),
+  "password": zod.string().min(confirmPasswordResetBodyPasswordMin)
+})
+
+export const ConfirmPasswordResetResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
  * @summary Get SSO configuration status
  */
 export const GetSsoConfigResponse = zod.object({
@@ -199,6 +228,18 @@ export const DeleteUserParams = zod.object({
 
 export const DeleteUserResponse = zod.object({
   "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Email a password reset link to a user (admin only)
+ */
+export const SendUserPasswordResetParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SendUserPasswordResetResponse = zod.object({
+  "message": zod.string()
 })
 
 

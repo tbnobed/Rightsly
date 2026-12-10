@@ -100,6 +100,16 @@ export interface LoginData {
   user: User;
 }
 
+export interface PasswordResetRequest {
+  email: string;
+}
+
+export interface PasswordResetConfirmRequest {
+  token: string;
+  /** @minLength 8 */
+  password: string;
+}
+
 export interface AcceptInviteRequest {
   token: string;
   /** @minLength 8 */

@@ -128,6 +128,8 @@ export * from './paginatedPartners';
 export * from './paginatedRevenueReports';
 export * from './partner';
 export * from './partnerType';
+export * from './passwordResetConfirmRequest';
+export * from './passwordResetRequest';
 export * from './revenueReport';
 export * from './revenueReportStatus';
 export * from './revenueReviewQueue';

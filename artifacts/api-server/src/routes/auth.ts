@@ -14,6 +14,7 @@ import {
   client,
 } from "../lib/sso";
 import { sendWelcomeEmail } from "../lib/email";
+import { consumePasswordReset, issuePasswordReset, MIN_PASSWORD_LENGTH } from "../lib/passwordReset";
 import { logger } from "../lib/logger";
 
 const router = Router();
@@ -76,6 +77,78 @@ router.post("/invitations/accept", async (req, res) => {
       lastLogin: user.lastLogin,
     },
   });
+});
+
+// Simple in-memory throttles for the public reset request endpoint. They limit
+// email flooding of one address and bulk probing from one client.
+const RESET_EMAIL_COOLDOWN_MS = 60_000;
+const RESET_IP_WINDOW_MS = 15 * 60_000;
+const RESET_IP_MAX = 10;
+const resetEmailLastSent = new Map<string, number>();
+const resetIpHits = new Map<string, number[]>();
+
+function resetRequestAllowed(ip: string, email: string): boolean {
+  const now = Date.now();
+  for (const [key, at] of resetEmailLastSent) if (now - at > RESET_EMAIL_COOLDOWN_MS) resetEmailLastSent.delete(key);
+  const hits = (resetIpHits.get(ip) ?? []).filter((at) => now - at < RESET_IP_WINDOW_MS);
+  if (hits.length >= RESET_IP_MAX) { resetIpHits.set(ip, hits); return false; }
+  hits.push(now);
+  resetIpHits.set(ip, hits);
+  if (resetEmailLastSent.has(email)) return false;
+  resetEmailLastSent.set(email, now);
+  return true;
+}
+
+const RESET_REQUEST_MESSAGE = "If an active account exists for that email, a password reset link has been sent.";
+
+// POST /api/auth/password-reset/request
+// Always returns the same response so the endpoint cannot be used to discover
+// which email addresses have accounts.
+router.post("/password-reset/request", async (req, res) => {
+  const email = typeof req.body?.email === "string" ? req.body.email.toLowerCase().trim() : "";
+  if (!email || !email.includes("@") || email.length > 320) {
+    res.status(400).json({ message: "Enter a valid email address." });
+    return;
+  }
+  if (resetRequestAllowed(req.ip ?? "unknown", email)) {
+    const [user] = await db
+      .select({ id: usersTable.id, email: usersTable.email, name: usersTable.name, role: usersTable.role, isActive: usersTable.isActive, inviteTokenHash: usersTable.inviteTokenHash })
+      .from(usersTable)
+      .where(eq(usersTable.email, email));
+    if (user && user.isActive && !user.inviteTokenHash) {
+      const sent = await issuePasswordReset(user, "self");
+      if (sent) {
+        await logAudit({
+          user: { id: user.id, email: user.email, name: user.name, role: user.role, isActive: user.isActive },
+          action: "update", entityType: "user", entityId: user.id,
+          after: { passwordReset: "requested" },
+        });
+      } else {
+        logger.error({ userId: user.id }, "Password reset email could not be sent");
+      }
+    }
+  }
+  res.json({ message: RESET_REQUEST_MESSAGE });
+});
+
+// POST /api/auth/password-reset/confirm
+router.post("/password-reset/confirm", async (req, res) => {
+  const { token, password } = req.body ?? {};
+  if (typeof token !== "string" || !token || typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+    res.status(400).json({ message: `A valid reset link and a password of at least ${MIN_PASSWORD_LENGTH} characters are required.` });
+    return;
+  }
+  const user = await consumePasswordReset(token, password);
+  if (!user) {
+    res.status(400).json({ message: "This reset link is invalid, expired, or has already been used." });
+    return;
+  }
+  await logAudit({
+    user: { id: user.id, email: user.email, name: user.name, role: user.role, isActive: user.isActive },
+    action: "update", entityType: "user", entityId: user.id,
+    after: { passwordReset: "completed" },
+  });
+  res.json({ message: "Your password has been reset. Sign in with your new password." });
 });
 
 const PKCE_COOKIE = "sso_pkce_verifier";

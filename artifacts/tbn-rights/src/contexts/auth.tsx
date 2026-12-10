@@ -13,6 +13,9 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+// Signed-out pages that must not redirect to the login screen.
+const PUBLIC_PATHS = new Set(["/login", "/accept-invite", "/forgot-password", "/reset-password"]);
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(localStorage.getItem("auth_token"));
   const [location, setLocation] = useLocation();
@@ -65,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    if (!token && !isUserLoading && location !== "/login" && location !== "/accept-invite") {
+    if (!token && !isUserLoading && !PUBLIC_PATHS.has(location)) {
       setLocation("/login");
     }
   }, [token, isUserLoading, location, setLocation]);

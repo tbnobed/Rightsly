@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { ShieldAlert } from "lucide-react";
+import { Link } from "wouter";
 import ssoIcon from "@/assets/sso-icon.png";
 
 const loginSchema = z.object({
@@ -156,7 +157,16 @@ export default function Login() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[#c9d3ce]">Password</FormLabel>
+                    <div className="flex items-center justify-between">
+                      <FormLabel className="text-[#c9d3ce]">Password</FormLabel>
+                      <Link
+                        href="/forgot-password"
+                        className="text-xs text-[#8fa098] hover:text-[#F4F1E9] underline-offset-4 hover:underline"
+                        data-testid="link-forgot-password"
+                      >
+                        Forgot password?
+                      </Link>
+                    </div>
                     <FormControl>
                       <Input 
                         type="password" 

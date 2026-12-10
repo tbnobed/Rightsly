@@ -137,6 +137,23 @@ components:
         user:
           $ref: '#/components/schemas/User'
 
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+
+    PasswordResetConfirmRequest:
+      type: object
+      required: [token, password]
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+          minLength: 8
+
     AcceptInviteRequest:
       type: object
       required: [token, password]
@@ -1734,6 +1751,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /auth/password-reset/request:
+    post:
+      operationId: requestPasswordReset
+      summary: Email a password reset link if an active account exists
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+      responses:
+        '200':
+          description: Generic acknowledgement (does not reveal whether the account exists)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Invalid email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/password-reset/confirm:
+    post:
+      operationId: confirmPasswordReset
+      summary: Set a new password using a reset link
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+      responses:
+        '200':
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Invalid, expired, or used reset link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
   /auth/sso/config:
     get:
       operationId: getSsoConfig
@@ -1905,6 +1972,42 @@ paths:
                 properties:
                   message:
                     type: string
+
+  /users/{id}/password-reset:
+    post:
+      operationId: sendUserPasswordReset
+      summary: Email a password reset link to a user (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Reset link sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: User cannot receive a reset link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: Email could not be sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /partners:
     get:

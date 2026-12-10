@@ -8,6 +8,7 @@ import { authenticateToken, requireAdmin } from "../lib/auth";
 import { isValidUserRole } from "../lib/rolePolicy";
 import { logAudit } from "../lib/audit";
 import { sendInvitationEmail } from "../lib/email";
+import { issuePasswordReset } from "../lib/passwordReset";
 
 const router = Router();
 router.use(authenticateToken, requireAdmin);
@@ -113,7 +114,10 @@ router.put("/:id", async (req, res) => {
   if (name !== undefined) updates.name = name;
   if (role !== undefined) updates.role = role;
   if (isActive !== undefined) updates.isActive = isActive;
-  if (password) updates.passwordHash = await bcrypt.hash(password, 12);
+  if (password) {
+    updates.passwordHash = await bcrypt.hash(password, 12);
+    updates.passwordChangedAt = new Date();
+  }
 
   const [user] = await db
     .update(usersTable)
@@ -134,8 +138,40 @@ router.put("/:id", async (req, res) => {
     return;
   }
 
-  await logAudit({ user: req.user, action: "update", entityType: "user", entityId: req.params.id, after: updates });
+  // Never write password hashes to the audit log.
+  const { passwordHash: _passwordHash, passwordChangedAt: _changedAt, ...auditedUpdates } = updates;
+  await logAudit({
+    user: req.user, action: "update", entityType: "user", entityId: req.params.id,
+    after: password ? { ...auditedUpdates, password: "changed" } : auditedUpdates,
+  });
   res.json(user);
+});
+
+// POST /api/users/:id/password-reset
+router.post("/:id/password-reset", async (req, res) => {
+  const [target] = await db
+    .select({ id: usersTable.id, email: usersTable.email, name: usersTable.name, isActive: usersTable.isActive, inviteTokenHash: usersTable.inviteTokenHash })
+    .from(usersTable)
+    .where(eq(usersTable.id, req.params.id));
+  if (!target) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+  if (target.inviteTokenHash) {
+    res.status(400).json({ message: "This user hasn't accepted their invitation yet, so there is no password to reset." });
+    return;
+  }
+  if (!target.isActive) {
+    res.status(400).json({ message: "This user is inactive. Reactivate the account before sending a reset link." });
+    return;
+  }
+  const sent = await issuePasswordReset(target, "admin");
+  if (!sent) {
+    res.status(502).json({ message: "The reset email could not be sent. Check the email settings and try again." });
+    return;
+  }
+  await logAudit({ user: req.user, action: "update", entityType: "user", entityId: target.id, after: { passwordReset: "sent_by_admin" } });
+  res.json({ message: `Password reset link sent to ${target.email}.` });
 });
 
 // DELETE /api/users/:id

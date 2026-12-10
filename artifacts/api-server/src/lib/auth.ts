@@ -11,6 +11,7 @@ const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 export interface JwtPayload {
   userId: string;
   role: string;
+  iat?: number;
 }
 
 export interface AuthenticatedUser {
@@ -56,6 +57,7 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
         name: usersTable.name,
         role: usersTable.role,
         isActive: usersTable.isActive,
+        passwordChangedAt: usersTable.passwordChangedAt,
       })
       .from(usersTable)
       .where(eq(usersTable.id, payload.userId));
@@ -64,8 +66,16 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
       res.status(401).json({ message: "Invalid or inactive user" });
       return;
     }
+    // Sessions issued before the last password change are revoked. JWT iat has
+    // one-second precision, so compare at that precision.
+    if (user.passwordChangedAt && payload.iat !== undefined &&
+      payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)) {
+      res.status(401).json({ message: "Session expired. Please sign in again." });
+      return;
+    }
 
-    req.user = user;
+    const { passwordChangedAt: _passwordChangedAt, ...authenticatedUser } = user;
+    req.user = authenticatedUser;
     next();
   } catch {
     res.status(401).json({ message: "Invalid token" });

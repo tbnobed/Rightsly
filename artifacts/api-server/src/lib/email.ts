@@ -151,6 +151,25 @@ export async function sendInvitationEmail(user: { email: string; name: string },
   return sendEmail({ to: user.email, subject: "You're invited to Rightsly", html: brandedHtml(inner) });
 }
 
+export async function sendPasswordResetEmail(
+  user: { email: string; name: string },
+  token: string,
+  requestedBy: "self" | "admin",
+): Promise<boolean> {
+  const resetUrl = `${appBaseUrl()}/reset-password?token=${encodeURIComponent(token)}`;
+  const reason = requestedBy === "admin"
+    ? "A Rightsly administrator sent you a link to reset your password."
+    : "We received a request to reset your Rightsly password.";
+  const inner = `
+    <h1 style="margin:0 0 16px;font-size:20px;color:#0f172a;">Reset your password</h1>
+    <p style="margin:0 0 16px;">Hello ${escapeHtml(user.name)}, ${escapeHtml(reason)}</p>
+    <p style="margin:0 0 24px;">Use the secure link below to choose a new password. It expires in 1 hour and can only be used once.</p>
+    <p style="margin:0 0 24px;">${brandButton(resetUrl, "Reset password")}</p>
+    <p style="margin:0;font-size:12px;color:#5F6B64;">If you didn't expect this email, you can ignore it. Your password won't change.</p>
+  `;
+  return sendEmail({ to: user.email, subject: "Reset your Rightsly password", html: brandedHtml(inner) });
+}
+
 export async function sendWelcomeEmail(user: {
   email: string;
   name: string;
