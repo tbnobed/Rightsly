@@ -193,20 +193,24 @@ const contentSchema = z.object({
   contentRating: z.string().max(100, "Rating must be 100 characters or fewer").optional(),
   notes: z.string().max(5000, "Notes must be 5,000 characters or fewer").optional(),
   broadcastRightsDuration: z.string().optional(),
-  broadcastRightsTerm: z.enum(["none", "months", "years", "in_perpetuity"]),
+  broadcastRightsTerm: z.enum(["none", "months", "years", "in_perpetuity", "no_rights"]),
   broadcastRightsCustomTerm: z.string().max(50, "Custom term must be 50 characters or fewer").optional(),
   digitalRightsDuration: z.string().optional(),
-  digitalRightsTerm: z.enum(["none", "months", "years", "in_perpetuity"]),
+  digitalRightsTerm: z.enum(["none", "months", "years", "in_perpetuity", "no_rights"]),
   digitalRightsCustomTerm: z.string().max(50, "Custom term must be 50 characters or fewer").optional(),
   internationalRightsDuration: z.string().optional(),
-  internationalRightsTerm: z.enum(["none", "months", "years", "in_perpetuity"]),
+  internationalRightsTerm: z.enum(["none", "months", "years", "in_perpetuity", "no_rights"]),
   internationalRightsCustomTerm: z.string().max(50, "Custom term must be 50 characters or fewer").optional(),
   internationalBroadcastAirAmount: z.string().refine(
+    (value) => !value || (/^\d+$/.test(value) && Number(value) > 0),
+    "International Air Amount must be a positive whole number",
+  ).optional(),
+  broadcastAirAmount: z.string().refine(
     (value) => !value || (/^\d+$/.test(value) && Number(value) > 0),
     "Broadcast Air Amount must be a positive whole number",
   ).optional(),
   youtubeRightsDuration: z.string().optional(),
-  youtubeRightsTerm: z.enum(["none", "months", "years", "in_perpetuity"]),
+  youtubeRightsTerm: z.enum(["none", "months", "years", "in_perpetuity", "no_rights"]),
   youtubeRightsCustomTerm: z.string().max(50, "Custom term must be 50 characters or fewer").optional(),
   hasCleans: z.boolean().default(false),
   hasCaptions: z.boolean().default(false),
@@ -223,7 +227,7 @@ const contentSchema = z.object({
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: "Enter a positive whole number" });
     } else if (term === "none" && duration && (!/^\d+$/.test(duration) || Number(duration) <= 0)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: "Enter a positive whole number" });
-    } else if (term === "in_perpetuity" && duration) {
+    } else if ((term === "in_perpetuity" || term === "no_rights") && duration) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: "Leave the number blank for this term" });
     } else if (term === "none" && customTerm?.trim() && !duration) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: "Enter a positive whole number" });
@@ -263,14 +267,16 @@ function RightsDurationFields({
   const term = form.watch(termName);
   const customTerm = form.watch(customTermName);
   const [termOpen, setTermOpen] = useState(false);
-  const numberDisabled = term === "in_perpetuity";
+  const numberDisabled = term === "in_perpetuity" || term === "no_rights";
   const termValue = term === "months"
     ? "Months"
     : term === "years"
       ? "Years"
       : term === "in_perpetuity"
         ? "In Perpetuity"
-        : customTerm ?? "";
+        : term === "no_rights"
+          ? "No Rights"
+          : customTerm ?? "";
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-4">
       <h4 className="mb-3 text-sm font-semibold text-slate-900">{label}</h4>
@@ -347,6 +353,7 @@ function RightsDurationFields({
                       { value: "months" as const, label: "Months" },
                       { value: "years" as const, label: "Years" },
                       { value: "in_perpetuity" as const, label: "In Perpetuity" },
+                      { value: "no_rights" as const, label: "No Rights" },
                     ].map((option) => (
                       <Button
                         key={option.value}
@@ -356,7 +363,7 @@ function RightsDurationFields({
                         onClick={() => {
                           form.setValue(termName, option.value, { shouldValidate: true });
                           field.onChange("");
-                          if (option.value === "in_perpetuity") {
+                          if (option.value === "in_perpetuity" || option.value === "no_rights") {
                             form.setValue(durationName, "", { shouldValidate: true });
                           }
                           setTermOpen(false);
@@ -420,6 +427,7 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
       internationalRightsTerm: "none",
       internationalRightsCustomTerm: "",
       internationalBroadcastAirAmount: "",
+      broadcastAirAmount: "",
       youtubeRightsDuration: "",
       youtubeRightsTerm: "none",
       youtubeRightsCustomTerm: "",
@@ -460,6 +468,7 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
         internationalRightsTerm: content?.internationalRightsTerm ?? "none",
         internationalRightsCustomTerm: content?.internationalRightsCustomTerm ?? "",
         internationalBroadcastAirAmount: content?.internationalBroadcastAirAmount ? String(content.internationalBroadcastAirAmount) : "",
+        broadcastAirAmount: content?.broadcastAirAmount ? String(content.broadcastAirAmount) : "",
         youtubeRightsDuration: content?.youtubeRightsDuration ? String(content.youtubeRightsDuration) : "",
         youtubeRightsTerm: content?.youtubeRightsTerm ?? "none",
         youtubeRightsCustomTerm: content?.youtubeRightsCustomTerm ?? "",
@@ -506,6 +515,7 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
       internationalRightsTerm: values.internationalRightsTerm === "none" ? null : values.internationalRightsTerm,
       internationalRightsCustomTerm: values.internationalRightsTerm === "none" ? values.internationalRightsCustomTerm?.trim() || null : null,
       internationalBroadcastAirAmount: values.internationalBroadcastAirAmount ? Number(values.internationalBroadcastAirAmount) : null,
+      broadcastAirAmount: values.broadcastAirAmount ? Number(values.broadcastAirAmount) : null,
       youtubeRightsDuration: values.youtubeRightsDuration ? Number(values.youtubeRightsDuration) : null,
       youtubeRightsTerm: values.youtubeRightsTerm === "none" ? null : values.youtubeRightsTerm,
       youtubeRightsCustomTerm: values.youtubeRightsTerm === "none" ? values.youtubeRightsCustomTerm?.trim() || null : null,
@@ -794,10 +804,23 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
             <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">Rights Information</h3>
-                <p className="text-xs text-slate-500">Enter any term, such as Weeks, Days, Hours, Months, Years, or In Perpetuity.</p>
+                <p className="text-xs text-slate-500">Enter any term, such as Weeks, Days, Hours, Months, Years, In Perpetuity, or No Rights.</p>
               </div>
               <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                <RightsDurationFields form={form} label="Broadcast Rights" durationName="broadcastRightsDuration" termName="broadcastRightsTerm" customTermName="broadcastRightsCustomTerm" testId="broadcast-rights" />
+                <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+                  <RightsDurationFields form={form} label="Broadcast Rights" durationName="broadcastRightsDuration" termName="broadcastRightsTerm" customTermName="broadcastRightsCustomTerm" testId="broadcast-rights" />
+                  <FormField
+                    control={form.control}
+                    name="broadcastAirAmount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Broadcast Air Amount</FormLabel>
+                        <FormControl><Input type="number" min="1" step="1" placeholder="e.g. 4 allowed airings" {...field} data-testid="input-broadcast-air-amount" /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                 <RightsDurationFields form={form} label="Digital Rights" durationName="digitalRightsDuration" termName="digitalRightsTerm" customTermName="digitalRightsCustomTerm" testId="digital-rights" />
                 <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
                   <RightsDurationFields form={form} label="International Rights" durationName="internationalRightsDuration" termName="internationalRightsTerm" customTermName="internationalRightsCustomTerm" testId="international-rights" />
@@ -806,7 +829,7 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
                     name="internationalBroadcastAirAmount"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Broadcast Air Amount</FormLabel>
+                        <FormLabel>International Air Amount</FormLabel>
                         <FormControl><Input type="number" min="1" step="1" placeholder="e.g. 4 allowed airings" {...field} data-testid="input-international-air-amount" /></FormControl>
                         <FormMessage />
                       </FormItem>

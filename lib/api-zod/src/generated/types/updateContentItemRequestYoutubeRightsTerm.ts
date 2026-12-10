@@ -15,4 +15,5 @@ export const UpdateContentItemRequestYoutubeRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;

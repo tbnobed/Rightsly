@@ -1342,6 +1342,7 @@ export const listContentResponseDataItemInternationalRightsCustomTermMax = 50;
 
 
 
+
 export const listContentResponseDataItemYoutubeRightsCustomTermMax = 50;
 
 
@@ -1364,17 +1365,18 @@ export const ListContentResponse = zod.object({
   "releaseDate": zod.coerce.date().nullable(),
   "contentRating": zod.string().nullable(),
   "broadcastRightsDuration": zod.number().min(1).nullable(),
-  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "broadcastRightsCustomTerm": zod.string().max(listContentResponseDataItemBroadcastRightsCustomTermMax).nullable(),
   "digitalRightsDuration": zod.number().min(1).nullable(),
-  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "digitalRightsCustomTerm": zod.string().max(listContentResponseDataItemDigitalRightsCustomTermMax).nullable(),
   "internationalRightsDuration": zod.number().min(1).nullable(),
-  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "internationalRightsCustomTerm": zod.string().max(listContentResponseDataItemInternationalRightsCustomTermMax).nullable(),
   "internationalBroadcastAirAmount": zod.number().min(1).nullable(),
+  "broadcastAirAmount": zod.number().min(1).nullable(),
   "youtubeRightsDuration": zod.number().min(1).nullable(),
-  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "youtubeRightsCustomTerm": zod.string().max(listContentResponseDataItemYoutubeRightsCustomTermMax).nullable(),
   "year": zod.number().nullish(),
   "seasons": zod.array(zod.object({
@@ -1449,6 +1451,7 @@ export const createContentBodyInternationalRightsCustomTermMax = 50;
 
 
 
+
 export const createContentBodyYoutubeRightsCustomTermMax = 50;
 
 
@@ -1468,17 +1471,18 @@ export const CreateContentBody = zod.object({
   "releaseDate": zod.coerce.date().nullish(),
   "contentRating": zod.string().max(createContentBodyContentRatingMax).nullish(),
   "broadcastRightsDuration": zod.number().min(1).nullish(),
-  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullish(),
+  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullish(),
   "broadcastRightsCustomTerm": zod.string().max(createContentBodyBroadcastRightsCustomTermMax).nullish(),
   "digitalRightsDuration": zod.number().min(1).nullish(),
-  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullish(),
+  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullish(),
   "digitalRightsCustomTerm": zod.string().max(createContentBodyDigitalRightsCustomTermMax).nullish(),
   "internationalRightsDuration": zod.number().min(1).nullish(),
-  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullish(),
+  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullish(),
   "internationalRightsCustomTerm": zod.string().max(createContentBodyInternationalRightsCustomTermMax).nullish(),
   "internationalBroadcastAirAmount": zod.number().min(1).nullish(),
+  "broadcastAirAmount": zod.number().min(1).nullish(),
   "youtubeRightsDuration": zod.number().min(1).nullish(),
-  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullish(),
+  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullish(),
   "youtubeRightsCustomTerm": zod.string().max(createContentBodyYoutubeRightsCustomTermMax).nullish(),
   "year": zod.number().nullish(),
   "hasCleans": zod.boolean().optional(),
@@ -1503,6 +1507,7 @@ export const createContentResponseInternationalRightsCustomTermMax = 50;
 
 
 
+
 export const createContentResponseYoutubeRightsCustomTermMax = 50;
 
 
@@ -1524,17 +1529,18 @@ export const CreateContentResponse = zod.object({
   "releaseDate": zod.coerce.date().nullable(),
   "contentRating": zod.string().nullable(),
   "broadcastRightsDuration": zod.number().min(1).nullable(),
-  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "broadcastRightsCustomTerm": zod.string().max(createContentResponseBroadcastRightsCustomTermMax).nullable(),
   "digitalRightsDuration": zod.number().min(1).nullable(),
-  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "digitalRightsCustomTerm": zod.string().max(createContentResponseDigitalRightsCustomTermMax).nullable(),
   "internationalRightsDuration": zod.number().min(1).nullable(),
-  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "internationalRightsCustomTerm": zod.string().max(createContentResponseInternationalRightsCustomTermMax).nullable(),
   "internationalBroadcastAirAmount": zod.number().min(1).nullable(),
+  "broadcastAirAmount": zod.number().min(1).nullable(),
   "youtubeRightsDuration": zod.number().min(1).nullable(),
-  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "youtubeRightsCustomTerm": zod.string().max(createContentResponseYoutubeRightsCustomTermMax).nullable(),
   "year": zod.number().nullish(),
   "seasons": zod.array(zod.object({
@@ -1593,6 +1599,7 @@ export const getContentResponseInternationalRightsCustomTermMax = 50;
 
 
 
+
 export const getContentResponseYoutubeRightsCustomTermMax = 50;
 
 
@@ -1614,17 +1621,18 @@ export const GetContentResponse = zod.object({
   "releaseDate": zod.coerce.date().nullable(),
   "contentRating": zod.string().nullable(),
   "broadcastRightsDuration": zod.number().min(1).nullable(),
-  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "broadcastRightsCustomTerm": zod.string().max(getContentResponseBroadcastRightsCustomTermMax).nullable(),
   "digitalRightsDuration": zod.number().min(1).nullable(),
-  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "digitalRightsCustomTerm": zod.string().max(getContentResponseDigitalRightsCustomTermMax).nullable(),
   "internationalRightsDuration": zod.number().min(1).nullable(),
-  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "internationalRightsCustomTerm": zod.string().max(getContentResponseInternationalRightsCustomTermMax).nullable(),
   "internationalBroadcastAirAmount": zod.number().min(1).nullable(),
+  "broadcastAirAmount": zod.number().min(1).nullable(),
   "youtubeRightsDuration": zod.number().min(1).nullable(),
-  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "youtubeRightsCustomTerm": zod.string().max(getContentResponseYoutubeRightsCustomTermMax).nullable(),
   "year": zod.number().nullish(),
   "seasons": zod.array(zod.object({
@@ -1699,6 +1707,7 @@ export const updateContentBodyInternationalRightsCustomTermMax = 50;
 
 
 
+
 export const updateContentBodyYoutubeRightsCustomTermMax = 50;
 
 
@@ -1718,17 +1727,18 @@ export const UpdateContentBody = zod.object({
   "releaseDate": zod.coerce.date().nullish(),
   "contentRating": zod.string().max(updateContentBodyContentRatingMax).nullish(),
   "broadcastRightsDuration": zod.number().min(1).nullish(),
-  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullish(),
+  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullish(),
   "broadcastRightsCustomTerm": zod.string().max(updateContentBodyBroadcastRightsCustomTermMax).nullish(),
   "digitalRightsDuration": zod.number().min(1).nullish(),
-  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullish(),
+  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullish(),
   "digitalRightsCustomTerm": zod.string().max(updateContentBodyDigitalRightsCustomTermMax).nullish(),
   "internationalRightsDuration": zod.number().min(1).nullish(),
-  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullish(),
+  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullish(),
   "internationalRightsCustomTerm": zod.string().max(updateContentBodyInternationalRightsCustomTermMax).nullish(),
   "internationalBroadcastAirAmount": zod.number().min(1).nullish(),
+  "broadcastAirAmount": zod.number().min(1).nullish(),
   "youtubeRightsDuration": zod.number().min(1).nullish(),
-  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullish(),
+  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullish(),
   "youtubeRightsCustomTerm": zod.string().max(updateContentBodyYoutubeRightsCustomTermMax).nullish(),
   "year": zod.number().nullish(),
   "hasCleans": zod.boolean().optional(),
@@ -1753,6 +1763,7 @@ export const updateContentResponseInternationalRightsCustomTermMax = 50;
 
 
 
+
 export const updateContentResponseYoutubeRightsCustomTermMax = 50;
 
 
@@ -1774,17 +1785,18 @@ export const UpdateContentResponse = zod.object({
   "releaseDate": zod.coerce.date().nullable(),
   "contentRating": zod.string().nullable(),
   "broadcastRightsDuration": zod.number().min(1).nullable(),
-  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "broadcastRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "broadcastRightsCustomTerm": zod.string().max(updateContentResponseBroadcastRightsCustomTermMax).nullable(),
   "digitalRightsDuration": zod.number().min(1).nullable(),
-  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "digitalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "digitalRightsCustomTerm": zod.string().max(updateContentResponseDigitalRightsCustomTermMax).nullable(),
   "internationalRightsDuration": zod.number().min(1).nullable(),
-  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "internationalRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "internationalRightsCustomTerm": zod.string().max(updateContentResponseInternationalRightsCustomTermMax).nullable(),
   "internationalBroadcastAirAmount": zod.number().min(1).nullable(),
+  "broadcastAirAmount": zod.number().min(1).nullable(),
   "youtubeRightsDuration": zod.number().min(1).nullable(),
-  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal(null)]).nullable(),
+  "youtubeRightsTerm": zod.union([zod.literal('months'),zod.literal('years'),zod.literal('in_perpetuity'),zod.literal('no_rights'),zod.literal(null)]).nullable(),
   "youtubeRightsCustomTerm": zod.string().max(updateContentResponseYoutubeRightsCustomTermMax).nullable(),
   "year": zod.number().nullish(),
   "seasons": zod.array(zod.object({

@@ -14,7 +14,7 @@ export function validateContentYear(year: unknown) {
     ? null : `year must be an integer between 1900 and ${currentMaximum}`;
 }
 
-export type TitleRightsTerm = "months" | "years" | "in_perpetuity";
+export type TitleRightsTerm = "months" | "years" | "in_perpetuity" | "no_rights";
 
 export interface NormalizedTitleRights {
   contentSource: "tbn" | "third_party";
@@ -30,6 +30,7 @@ export interface NormalizedTitleRights {
   internationalRightsTerm: TitleRightsTerm | null;
   internationalRightsCustomTerm: string | null;
   internationalBroadcastAirAmount: number | null;
+  broadcastAirAmount: number | null;
   youtubeRightsDuration: number | null;
   youtubeRightsTerm: TitleRightsTerm | null;
   youtubeRightsCustomTerm: string | null;
@@ -45,8 +46,8 @@ function normalizeRightsDuration(label: string, duration: unknown, term: unknown
   if (normalizedCustomTerm && normalizedCustomTerm.length > 50) {
     return { error: `${label} custom term must be 50 characters or fewer` };
   }
-  if (normalizedTerm !== null && !["months", "years", "in_perpetuity"].includes(String(normalizedTerm))) {
-    return { error: `${label} term must be Months, Years, In Perpetuity, or blank` };
+  if (normalizedTerm !== null && !["months", "years", "in_perpetuity", "no_rights"].includes(String(normalizedTerm))) {
+    return { error: `${label} term must be Months, Years, In Perpetuity, No Rights, or blank` };
   }
   if (normalizedTerm !== null && normalizedCustomTerm) {
     return { error: `${label} custom term is only allowed when Term is Blank` };
@@ -61,8 +62,9 @@ function normalizeRightsDuration(label: string, duration: unknown, term: unknown
     }
     return { duration, term: null, customTerm: normalizedCustomTerm };
   }
-  if (normalizedTerm === "in_perpetuity") {
-    if (duration != null && duration !== "") return { error: `${label} duration must be blank for In Perpetuity` };
+  if (normalizedTerm === "in_perpetuity" || normalizedTerm === "no_rights") {
+    const termLabel = normalizedTerm === "no_rights" ? "No Rights" : "In Perpetuity";
+    if (duration != null && duration !== "") return { error: `${label} duration must be blank for ${termLabel}` };
     return { duration: null, term: normalizedTerm as TitleRightsTerm, customTerm: null };
   }
   if (typeof duration !== "number" || !Number.isInteger(duration) || duration <= 0) {
@@ -90,11 +92,16 @@ export function normalizeTitleRights(
   if (international.error) return { error: international.error };
   const youtube = normalizeRightsDuration("YouTube Rights", input.youtubeRightsDuration, input.youtubeRightsTerm, input.youtubeRightsCustomTerm);
   if (youtube.error) return { error: youtube.error };
+  const invalidAirAmount = (value: unknown) => value != null && value !== "" && (
+    typeof value !== "number" || !Number.isInteger(value) || value <= 0
+  );
   const airAmount = input.internationalBroadcastAirAmount;
-  if (airAmount != null && airAmount !== "" && (
-    typeof airAmount !== "number" || !Number.isInteger(airAmount) || airAmount <= 0
-  )) {
-    return { error: "International Broadcast Air Amount must be a positive whole number" };
+  if (invalidAirAmount(airAmount)) {
+    return { error: "International Air Amount must be a positive whole number" };
+  }
+  const broadcastAirAmount = input.broadcastAirAmount;
+  if (invalidAirAmount(broadcastAirAmount)) {
+    return { error: "Broadcast Air Amount must be a positive whole number" };
   }
   return {
     value: {
@@ -111,6 +118,7 @@ export function normalizeTitleRights(
       internationalRightsTerm: international.term ?? null,
       internationalRightsCustomTerm: international.customTerm ?? null,
       internationalBroadcastAirAmount: airAmount == null || airAmount === "" ? null : airAmount as number,
+      broadcastAirAmount: broadcastAirAmount == null || broadcastAirAmount === "" ? null : broadcastAirAmount as number,
       youtubeRightsDuration: youtube.duration ?? null,
       youtubeRightsTerm: youtube.term ?? null,
       youtubeRightsCustomTerm: youtube.customTerm ?? null,

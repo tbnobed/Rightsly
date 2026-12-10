@@ -71,6 +71,7 @@ router.get("/", async (req, res) => {
         internationalRightsTerm: contentItemsTable.internationalRightsTerm,
         internationalRightsCustomTerm: contentItemsTable.internationalRightsCustomTerm,
         internationalBroadcastAirAmount: contentItemsTable.internationalBroadcastAirAmount,
+        broadcastAirAmount: contentItemsTable.broadcastAirAmount,
         youtubeRightsDuration: contentItemsTable.youtubeRightsDuration,
         youtubeRightsTerm: contentItemsTable.youtubeRightsTerm,
         youtubeRightsCustomTerm: contentItemsTable.youtubeRightsCustomTerm,
@@ -233,6 +234,7 @@ router.put("/:id", requireRole("admin", "legal"), async (req, res) => {
     internationalRightsTerm: req.body.internationalRightsTerm === undefined ? current.internationalRightsTerm : req.body.internationalRightsTerm,
     internationalRightsCustomTerm: req.body.internationalRightsCustomTerm === undefined ? current.internationalRightsCustomTerm : req.body.internationalRightsCustomTerm,
     internationalBroadcastAirAmount: req.body.internationalBroadcastAirAmount === undefined ? current.internationalBroadcastAirAmount : req.body.internationalBroadcastAirAmount,
+    broadcastAirAmount: req.body.broadcastAirAmount === undefined ? current.broadcastAirAmount : req.body.broadcastAirAmount,
     youtubeRightsDuration: req.body.youtubeRightsDuration === undefined ? current.youtubeRightsDuration : req.body.youtubeRightsDuration,
     youtubeRightsTerm: req.body.youtubeRightsTerm === undefined ? current.youtubeRightsTerm : req.body.youtubeRightsTerm,
     youtubeRightsCustomTerm: req.body.youtubeRightsCustomTerm === undefined ? current.youtubeRightsCustomTerm : req.body.youtubeRightsCustomTerm,
@@ -240,7 +242,7 @@ router.put("/:id", requireRole("admin", "legal"), async (req, res) => {
   const rightsFieldNames = [
     "tbnMediaId", "broadcastRightsDuration", "broadcastRightsTerm", "broadcastRightsCustomTerm",
     "digitalRightsDuration", "digitalRightsTerm", "digitalRightsCustomTerm", "internationalRightsDuration",
-    "internationalRightsTerm", "internationalRightsCustomTerm", "internationalBroadcastAirAmount",
+    "internationalRightsTerm", "internationalRightsCustomTerm", "internationalBroadcastAirAmount", "broadcastAirAmount",
     "youtubeRightsDuration", "youtubeRightsTerm", "youtubeRightsCustomTerm",
   ];
   let rightsValues;

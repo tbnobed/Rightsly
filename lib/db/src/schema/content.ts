@@ -11,7 +11,7 @@ export const contentTypeEnum = pgEnum("content_type", [
 ]);
 
 export const contentSourceEnum = pgEnum("content_source", ["tbn", "third_party"]);
-export const titleRightsTermEnum = pgEnum("title_rights_term", ["months", "years", "in_perpetuity"]);
+export const titleRightsTermEnum = pgEnum("title_rights_term", ["months", "years", "in_perpetuity", "no_rights"]);
 
 export const contentItemsTable = pgTable("content_items", {
   id: text("id").primaryKey(),
@@ -40,6 +40,7 @@ export const contentItemsTable = pgTable("content_items", {
   internationalRightsTerm: titleRightsTermEnum("international_rights_term"),
   internationalRightsCustomTerm: text("international_rights_custom_term"),
   internationalBroadcastAirAmount: integer("international_broadcast_air_amount"),
+  broadcastAirAmount: integer("broadcast_air_amount"),
   youtubeRightsDuration: integer("youtube_rights_duration"),
   youtubeRightsTerm: titleRightsTermEnum("youtube_rights_term"),
   youtubeRightsCustomTerm: text("youtube_rights_custom_term"),

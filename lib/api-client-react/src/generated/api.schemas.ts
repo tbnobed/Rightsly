@@ -356,6 +356,7 @@ export const ContentItemBroadcastRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 /**
@@ -368,6 +369,7 @@ export const ContentItemDigitalRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 /**
@@ -380,6 +382,7 @@ export const ContentItemInternationalRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 /**
@@ -392,6 +395,7 @@ export const ContentItemYoutubeRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 export interface Season {
@@ -511,6 +515,11 @@ export interface ContentItem {
      * @minimum 1
      * @nullable
      */
+  broadcastAirAmount: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
   youtubeRightsDuration: number | null;
   /** @nullable */
   youtubeRightsTerm: ContentItemYoutubeRightsTerm;
@@ -577,6 +586,7 @@ export const CreateContentItemRequestBroadcastRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 /**
@@ -589,6 +599,7 @@ export const CreateContentItemRequestDigitalRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 /**
@@ -601,6 +612,7 @@ export const CreateContentItemRequestInternationalRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 /**
@@ -613,6 +625,7 @@ export const CreateContentItemRequestYoutubeRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 export type CreateContentItemRequestSeasonsItem = {
@@ -715,6 +728,11 @@ export interface CreateContentItemRequest {
      * @minimum 1
      * @nullable
      */
+  broadcastAirAmount?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
   youtubeRightsDuration?: number | null;
   /** @nullable */
   youtubeRightsTerm?: CreateContentItemRequestYoutubeRightsTerm;
@@ -758,6 +776,7 @@ export const UpdateContentItemRequestBroadcastRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 /**
@@ -770,6 +789,7 @@ export const UpdateContentItemRequestDigitalRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 /**
@@ -782,6 +802,7 @@ export const UpdateContentItemRequestInternationalRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 /**
@@ -794,6 +815,7 @@ export const UpdateContentItemRequestYoutubeRightsTerm = {
   months: 'months',
   years: 'years',
   in_perpetuity: 'in_perpetuity',
+  no_rights: 'no_rights',
 } as const;
 
 export type UpdateContentItemRequestSeasonsItem = {
@@ -892,6 +914,11 @@ export interface UpdateContentItemRequest {
      * @nullable
      */
   internationalBroadcastAirAmount?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  broadcastAirAmount?: number | null;
   /**
      * @minimum 1
      * @nullable

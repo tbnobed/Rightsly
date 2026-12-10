@@ -25,8 +25,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { contractTerritoryLabels, distributionLabel } from "@/lib/rights-options";
 
-function formatTitleRight(duration: number | null, term: "months" | "years" | "in_perpetuity" | null, customTerm: string | null) {
+function formatTitleRight(duration: number | null, term: "months" | "years" | "in_perpetuity" | "no_rights" | null, customTerm: string | null) {
   if (term === "in_perpetuity") return "In Perpetuity";
+  if (term === "no_rights") return "No Rights";
   if (!duration) return "Not specified";
   if (!term) return customTerm ? `${duration} ${customTerm}` : String(duration);
   const label = term === "months" ? "Month" : "Year";
@@ -235,12 +236,17 @@ export default function ContentDetail() {
                   <p className="mt-1 text-sm font-semibold text-slate-800">{value}</p>
                 </div>
               ))}
-              <div className="sm:col-span-2 rounded-md bg-slate-50 p-3">
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-500">International Broadcast Air Amount</span>
-                <p className="mt-1 text-sm font-semibold text-slate-800" data-testid="text-international-air-amount">
-                  {content.internationalBroadcastAirAmount ? `${content.internationalBroadcastAirAmount} allowed airing${content.internationalBroadcastAirAmount === 1 ? "" : "s"}` : "Not specified"}
-                </p>
-              </div>
+              {[
+                ["Broadcast Air Amount", content.broadcastAirAmount, "text-broadcast-air-amount"],
+                ["International Air Amount", content.internationalBroadcastAirAmount, "text-international-air-amount"],
+              ].map(([label, amount, testId]) => (
+                <div key={label as string} className="rounded-md bg-slate-50 p-3">
+                  <span className="text-xs font-medium uppercase tracking-wider text-slate-500">{label}</span>
+                  <p className="mt-1 text-sm font-semibold text-slate-800" data-testid={testId as string}>
+                    {amount ? `${amount} allowed airing${amount === 1 ? "" : "s"}` : "Not specified"}
+                  </p>
+                </div>
+              ))}
             </CardContent>
           </Card>
 

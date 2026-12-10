@@ -403,7 +403,7 @@ components:
 
     ContentItem:
       type: object
-      required: [id, type, title, contentSource, tbnMediaId, notes, catalogImportKey, catalogInternalId, mediaFormat, genres, director, actors, releaseDate, contentRating, broadcastRightsDuration, broadcastRightsTerm, broadcastRightsCustomTerm, digitalRightsDuration, digitalRightsTerm, digitalRightsCustomTerm, internationalRightsDuration, internationalRightsTerm, internationalRightsCustomTerm, internationalBroadcastAirAmount, youtubeRightsDuration, youtubeRightsTerm, youtubeRightsCustomTerm, createdAt]
+      required: [id, type, title, contentSource, tbnMediaId, notes, catalogImportKey, catalogInternalId, mediaFormat, genres, director, actors, releaseDate, contentRating, broadcastRightsDuration, broadcastRightsTerm, broadcastRightsCustomTerm, digitalRightsDuration, digitalRightsTerm, digitalRightsCustomTerm, internationalRightsDuration, internationalRightsTerm, internationalRightsCustomTerm, internationalBroadcastAirAmount, broadcastAirAmount, youtubeRightsDuration, youtubeRightsTerm, youtubeRightsCustomTerm, createdAt]
       properties:
         id:
           type: string
@@ -440,17 +440,18 @@ components:
         contentRating:
           type: [string, "null"]
         broadcastRightsDuration: { type: [integer, "null"], minimum: 1 }
-        broadcastRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        broadcastRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         broadcastRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         digitalRightsDuration: { type: [integer, "null"], minimum: 1 }
-        digitalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        digitalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         digitalRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         internationalRightsDuration: { type: [integer, "null"], minimum: 1 }
-        internationalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        internationalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         internationalRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         internationalBroadcastAirAmount: { type: [integer, "null"], minimum: 1 }
+        broadcastAirAmount: { type: [integer, "null"], minimum: 1 }
         youtubeRightsDuration: { type: [integer, "null"], minimum: 1 }
-        youtubeRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        youtubeRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         youtubeRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         year:
           type: integer
@@ -560,17 +561,18 @@ components:
         releaseDate: { type: [string, "null"], format: date }
         contentRating: { type: [string, "null"], maxLength: 100 }
         broadcastRightsDuration: { type: [integer, "null"], minimum: 1 }
-        broadcastRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        broadcastRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         broadcastRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         digitalRightsDuration: { type: [integer, "null"], minimum: 1 }
-        digitalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        digitalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         digitalRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         internationalRightsDuration: { type: [integer, "null"], minimum: 1 }
-        internationalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        internationalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         internationalRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         internationalBroadcastAirAmount: { type: [integer, "null"], minimum: 1 }
+        broadcastAirAmount: { type: [integer, "null"], minimum: 1 }
         youtubeRightsDuration: { type: [integer, "null"], minimum: 1 }
-        youtubeRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        youtubeRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         youtubeRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         year:
           type: integer
@@ -623,17 +625,18 @@ components:
         releaseDate: { type: [string, "null"], format: date }
         contentRating: { type: [string, "null"], maxLength: 100 }
         broadcastRightsDuration: { type: [integer, "null"], minimum: 1 }
-        broadcastRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        broadcastRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         broadcastRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         digitalRightsDuration: { type: [integer, "null"], minimum: 1 }
-        digitalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        digitalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         digitalRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         internationalRightsDuration: { type: [integer, "null"], minimum: 1 }
-        internationalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        internationalRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         internationalRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         internationalBroadcastAirAmount: { type: [integer, "null"], minimum: 1 }
+        broadcastAirAmount: { type: [integer, "null"], minimum: 1 }
         youtubeRightsDuration: { type: [integer, "null"], minimum: 1 }
-        youtubeRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, null] }
+        youtubeRightsTerm: { type: [string, "null"], enum: [months, years, in_perpetuity, no_rights, null] }
         youtubeRightsCustomTerm: { type: [string, "null"], maxLength: 50 }
         year:
           type: integer

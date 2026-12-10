@@ -70,3 +70,19 @@ test("rejects incomplete, fractional, and incompatible duration combinations", (
   assert.match(normalizeTitleRights({ ...base, broadcastRightsDuration: 1, broadcastRightsTerm: "months", broadcastRightsCustomTerm: "Weeks" }).error ?? "", /only allowed/);
   assert.match(normalizeTitleRights({ ...base, internationalBroadcastAirAmount: 0 }).error ?? "", /positive whole number/);
 });
+test("No Rights is a term with no number", () => {
+  const ok = normalizeTitleRights({ ...base, youtubeRightsTerm: "no_rights" });
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.value?.youtubeRightsTerm, "no_rights");
+  assert.equal(ok.value?.youtubeRightsDuration, null);
+  assert.match(normalizeTitleRights({ ...base, youtubeRightsDuration: 2, youtubeRightsTerm: "no_rights" }).error ?? "", /blank for No Rights/);
+});
+
+test("Broadcast and International air amounts are independent", () => {
+  const both = normalizeTitleRights({ ...base, broadcastAirAmount: 6, internationalBroadcastAirAmount: 4 });
+  assert.equal(both.value?.broadcastAirAmount, 6);
+  assert.equal(both.value?.internationalBroadcastAirAmount, 4);
+  assert.equal(normalizeTitleRights({ ...base }).value?.broadcastAirAmount, null);
+  assert.match(normalizeTitleRights({ ...base, broadcastAirAmount: 0 }).error ?? "", /Broadcast Air Amount must be a positive whole number/);
+  assert.match(normalizeTitleRights({ ...base, broadcastAirAmount: 2.5 }).error ?? "", /Broadcast Air Amount/);
+});

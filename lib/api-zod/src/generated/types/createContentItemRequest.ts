@@ -104,6 +104,11 @@ export interface CreateContentItemRequest {
      * @minimum 1
      * @nullable
      */
+  broadcastAirAmount?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
   youtubeRightsDuration?: number | null;
   /** @nullable */
   youtubeRightsTerm?: CreateContentItemRequestYoutubeRightsTerm;
