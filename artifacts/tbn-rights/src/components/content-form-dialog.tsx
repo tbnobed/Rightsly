@@ -389,9 +389,13 @@ interface ContentFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   content?: ContentItem;
+  /** Prefills the title when creating a new content item. */
+  initialTitle?: string;
+  /** Called with the newly created content item (create mode only). */
+  onCreated?: (item: ContentItem) => void;
 }
 
-export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDialogProps) {
+export function ContentFormDialog({ open, onOpenChange, content, initialTitle, onCreated }: ContentFormDialogProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const isEdit = !!content;
@@ -443,7 +447,7 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
   useEffect(() => {
     if (open) {
       form.reset({
-        title: content?.title ?? "",
+        title: content?.title ?? initialTitle ?? "",
         contentSource: content?.contentSource ?? undefined,
         tbnMediaId: content?.tbnMediaId ?? "",
         catalogImportKey: content?.catalogImportKey ?? "",
@@ -537,7 +541,8 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
         await updateContent.mutateAsync({ id: content.id, data: payload });
         queryClient.invalidateQueries({ queryKey: getGetContentQueryKey(content.id) });
       } else {
-        await createContent.mutateAsync({ data: payload });
+        const created = await createContent.mutateAsync({ data: payload });
+        onCreated?.(created);
       }
       queryClient.invalidateQueries({ queryKey: getListContentQueryKey() });
       toast({

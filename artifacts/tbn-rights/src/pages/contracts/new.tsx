@@ -29,7 +29,9 @@ import {
   type UpdateContractRequest,
 } from "@workspace/api-client-react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Briefcase, Check, ChevronLeft, ChevronsUpDown, FileDown, FileUp, Upload, X, Loader2 } from "lucide-react";
+import { ArrowRight, Briefcase, Check, ChevronLeft, ChevronsUpDown, FileDown, FileUp, Upload, X, Loader2, Plus } from "lucide-react";
+import { PartnerFormDialog } from "@/components/partner-form-dialog";
+import { ContentFormDialog } from "@/components/content-form-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useAuth } from "@/contexts/auth";
@@ -124,6 +126,11 @@ export default function NewContractWizard() {
   const { toast } = useToast();
   const [partnerOpen, setPartnerOpen] = useState(false);
   const [partnerSearch, setPartnerSearch] = useState("");
+  const [newPartnerOpen, setNewPartnerOpen] = useState(false);
+  const [newPartnerName, setNewPartnerName] = useState("");
+  // Remembers a partner created here until the refreshed partner list includes it.
+  const [createdPartner, setCreatedPartner] = useState<{ id: string; name: string } | null>(null);
+  const [newContentOpen, setNewContentOpen] = useState(false);
 
   const createContract = useCreateContract();
   const updateContract = useUpdateContract();
@@ -488,6 +495,7 @@ export default function NewContractWizard() {
                               {!field.value
                                 ? "No partner assigned"
                                 : partners.find((partner) => partner.id === field.value)?.name
+                                  ?? (createdPartner?.id === field.value ? createdPartner.name : undefined)
                                   ?? existingContract?.partnerName
                                   ?? "Selected partner"}
                             </span>
@@ -575,6 +583,22 @@ export default function NewContractWizard() {
                                   {partner.name}
                                 </CommandItem>
                               ))}
+                            </CommandGroup>
+                            <CommandGroup className="border-t border-slate-100">
+                              <CommandItem
+                                value="__create_partner__"
+                                onSelect={() => {
+                                  setNewPartnerName(partnerSearch.trim());
+                                  setPartnerOpen(false);
+                                  setPartnerSearch("");
+                                  setNewPartnerOpen(true);
+                                }}
+                                className="font-medium text-amber-700"
+                                data-testid="button-create-partner-inline"
+                              >
+                                <Plus className="mr-2 h-4 w-4" />
+                                {partnerSearch.trim() ? `Create new partner "${partnerSearch.trim()}"` : "Create new partner"}
+                              </CommandItem>
                             </CommandGroup>
                           </CommandList>
                         </Command>
@@ -1166,7 +1190,20 @@ export default function NewContractWizard() {
           {/* Linked Content */}
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="border-b border-slate-100 bg-slate-50/50">
-              <CardTitle className="text-lg">Linked Content</CardTitle>
+              <div className="flex items-start justify-between gap-3">
+                <CardTitle className="text-lg">Linked Content</CardTitle>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0 bg-white"
+                  onClick={() => setNewContentOpen(true)}
+                  data-testid="button-create-content-inline"
+                >
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  New title
+                </Button>
+              </div>
               <CardDescription>
                 Select catalog titles covered by this contract.
                 {selectedContentIds.length > 0 && (
@@ -1303,6 +1340,32 @@ export default function NewContractWizard() {
           </div>
         </form>
       </Form>
+
+      {/* Rendered outside the contract <form> so their submits never bubble into it. */}
+      <PartnerFormDialog
+        open={newPartnerOpen}
+        onOpenChange={setNewPartnerOpen}
+        initialName={newPartnerName}
+        onCreated={(partner) => {
+          setCreatedPartner({ id: partner.id, name: partner.name });
+          form.setValue("partnerId", partner.id, { shouldDirty: true, shouldValidate: true });
+          if (!isEditing) {
+            form.setValue("licensor", direction === "rights_out" ? "TBN" : partner.name);
+            form.setValue("licensee", direction === "rights_out" ? partner.name : "TBN");
+          }
+          void partnersQuery.refetch();
+        }}
+      />
+      <ContentFormDialog
+        open={newContentOpen}
+        onOpenChange={setNewContentOpen}
+        initialTitle={contentSearch.trim() || undefined}
+        onCreated={(item) => {
+          setSelectedContentIds((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
+          // Filter the catalog to the new title so it is visible and checked.
+          setContentSearch(item.title);
+        }}
+      />
     </div>
   );
 }

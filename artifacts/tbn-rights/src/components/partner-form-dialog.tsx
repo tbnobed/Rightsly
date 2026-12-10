@@ -51,9 +51,13 @@ interface PartnerFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   partner?: Partner;
+  /** Prefills the name when creating a new partner. */
+  initialName?: string;
+  /** Called with the newly created partner (create mode only). */
+  onCreated?: (partner: Partner) => void;
 }
 
-export function PartnerFormDialog({ open, onOpenChange, partner }: PartnerFormDialogProps) {
+export function PartnerFormDialog({ open, onOpenChange, partner, initialName, onCreated }: PartnerFormDialogProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const isEdit = !!partner;
@@ -74,7 +78,7 @@ export function PartnerFormDialog({ open, onOpenChange, partner }: PartnerFormDi
   useEffect(() => {
     if (open) {
       form.reset({
-        name: partner?.name ?? "",
+        name: partner?.name ?? initialName ?? "",
         type: (partner?.type as PartnerFormValues["type"]) ?? "Licensee",
         website: partner?.website ?? "",
         notes: partner?.notes ?? "",
@@ -97,7 +101,8 @@ export function PartnerFormDialog({ open, onOpenChange, partner }: PartnerFormDi
         await updatePartner.mutateAsync({ id: partner.id, data: payload });
         queryClient.invalidateQueries({ queryKey: getGetPartnerQueryKey(partner.id) });
       } else {
-        await createPartner.mutateAsync({ data: payload });
+        const created = await createPartner.mutateAsync({ data: payload });
+        onCreated?.(created);
       }
       queryClient.invalidateQueries({ queryKey: getListPartnersQueryKey() });
       toast({
