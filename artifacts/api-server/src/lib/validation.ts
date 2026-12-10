@@ -73,7 +73,6 @@ function normalizeRightsDuration(label: string, duration: unknown, term: unknown
 
 export function normalizeTitleRights(
   input: Record<string, unknown>,
-  options: { allowMissingTbnMediaId?: boolean } = {},
 ): { value?: NormalizedTitleRights; error?: string } {
   const source = input.contentSource;
   if (source !== "tbn" && source !== "third_party") {
@@ -81,9 +80,6 @@ export function normalizeTitleRights(
   }
   const tbnMediaId = optionalText(input.tbnMediaId);
   if (tbnMediaId && tbnMediaId.length > 200) return { error: "TBN Media ID must be 200 characters or fewer" };
-  if (source === "tbn" && !tbnMediaId && !options.allowMissingTbnMediaId) {
-    return { error: "TBN Media ID is required for TBN content" };
-  }
   const notes = optionalText(input.notes);
   if (notes && notes.length > 5000) return { error: "notes must be 5,000 characters or fewer" };
   const broadcast = normalizeRightsDuration("Broadcast Rights", input.broadcastRightsDuration, input.broadcastRightsTerm, input.broadcastRightsCustomTerm);

@@ -42,6 +42,8 @@ import * as z from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { Check, ChevronDown, Plus, Trash2 } from "lucide-react";
 
+const NOT_SPECIFIED = "__not_specified__";
+
 const MEDIA_FORMATS = [
   "SD",
   "HD",
@@ -210,9 +212,6 @@ const contentSchema = z.object({
   hasCaptions: z.boolean().default(false),
   seasons: z.array(seasonSchema).default([]),
 }).superRefine((values, ctx) => {
-  if (values.contentSource === "tbn" && !values.tbnMediaId?.trim() && !values.catalogImportKey) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["tbnMediaId"], message: "TBN Media ID is required for TBN content" });
-  }
   const rights = [
     ["broadcastRightsDuration", values.broadcastRightsDuration, values.broadcastRightsTerm, values.broadcastRightsCustomTerm],
     ["digitalRightsDuration", values.digitalRightsDuration, values.digitalRightsTerm, values.digitalRightsCustomTerm],
@@ -683,7 +682,7 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
             <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">Catalog Metadata</h3>
-                <p className="text-xs text-slate-500">Edit the descriptive metadata shown on the title detail page.</p>
+                <p className="text-xs text-slate-500">Optional. Edit the descriptive metadata shown on the title detail page.</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
@@ -703,13 +702,14 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Format</FormLabel>
-                      <Select value={field.value || undefined} onValueChange={field.onChange}>
+                      <Select value={field.value || NOT_SPECIFIED} onValueChange={(value) => field.onChange(value === NOT_SPECIFIED ? "" : value)}>
                         <FormControl>
                           <SelectTrigger data-testid="select-content-format">
                             <SelectValue placeholder="Select a format" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
+                          <SelectItem value={NOT_SPECIFIED}>Not specified</SelectItem>
                           {MEDIA_FORMATS.map((format) => (
                             <SelectItem key={format} value={format}>{format}</SelectItem>
                           ))}
@@ -760,13 +760,14 @@ export function ContentFormDialog({ open, onOpenChange, content }: ContentFormDi
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Rating</FormLabel>
-                      <Select value={field.value || undefined} onValueChange={field.onChange}>
+                      <Select value={field.value || NOT_SPECIFIED} onValueChange={(value) => field.onChange(value === NOT_SPECIFIED ? "" : value)}>
                         <FormControl>
                           <SelectTrigger data-testid="select-content-rating">
                             <SelectValue placeholder="Select a rating" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
+                          <SelectItem value={NOT_SPECIFIED}>Not specified</SelectItem>
                           {CONTENT_RATINGS.map((rating) => (
                             <SelectItem key={rating} value={rating}>{rating}</SelectItem>
                           ))}

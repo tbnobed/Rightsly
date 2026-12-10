@@ -21,8 +21,10 @@ const base = {
   youtubeRightsCustomTerm: null,
 };
 
-test("requires a TBN Media ID only for TBN content", () => {
-  assert.match(normalizeTitleRights({ ...base, contentSource: "tbn" }).error ?? "", /required/);
+test("TBN Media ID is optional and only kept for TBN content", () => {
+  const missing = normalizeTitleRights({ ...base, contentSource: "tbn" });
+  assert.equal(missing.error, undefined);
+  assert.equal(missing.value?.tbnMediaId, null);
   const tbn = normalizeTitleRights({ ...base, contentSource: "tbn", tbnMediaId: "  MEDIA-9  " });
   assert.equal(tbn.value?.tbnMediaId, "MEDIA-9");
   const thirdParty = normalizeTitleRights({ ...base, tbnMediaId: "ignored" });

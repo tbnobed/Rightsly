@@ -258,9 +258,7 @@ router.put("/:id", requireRole("admin", "legal"), async (req, res) => {
     }
     rightsValues = { ...rightsInput, contentSource: null, notes };
   } else {
-    const normalizedRights = normalizeTitleRights(rightsInput, {
-      allowMissingTbnMediaId: Boolean(current.catalogImportKey),
-    });
+    const normalizedRights = normalizeTitleRights(rightsInput);
     if (!normalizedRights.value) { res.status(400).json({ message: normalizedRights.error }); return; }
     rightsValues = normalizedRights.value;
   }
